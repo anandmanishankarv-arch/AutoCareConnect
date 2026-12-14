@@ -6,6 +6,7 @@ public with sharing class ServiceJobTriggerHandler {
 
     public static void afterUpdate(List<Service_Job__c> newJobs, Map<Id, Service_Job__c> oldMap) {
         Set<Id> readyIds = new Set<Id>();
+        Set<Id> deliveredIds = new Set<Id>();
         Set<Id> vehicleIds = new Set<Id>();
 
         for (Service_Job__c job : newJobs) {
@@ -17,10 +18,12 @@ public with sharing class ServiceJobTriggerHandler {
                 readyHandled.add(job.Id);
                 readyIds.add(job.Id);
             }
-            if (job.Status__c == 'Delivered' && job.Vehicle__c != null
-                    && !deliveredHandled.contains(job.Id)) {
+            if (job.Status__c == 'Delivered' && !deliveredHandled.contains(job.Id)) {
                 deliveredHandled.add(job.Id);
-                vehicleIds.add(job.Vehicle__c);
+                deliveredIds.add(job.Id);
+                if (job.Vehicle__c != null) {
+                    vehicleIds.add(job.Vehicle__c);
+                }
             }
         }
 
@@ -29,6 +32,10 @@ public with sharing class ServiceJobTriggerHandler {
         }
         if (!readyIds.isEmpty()) {
             ServiceJobEmailService.sendPickupEmails(readyIds);
+        }
+        if (!deliveredIds.isEmpty()) {
+            // Start the invoice chain: create -> total -> email
+            System.enqueueJob(new InvoiceCreateJob(deliveredIds));
         }
     }
 
