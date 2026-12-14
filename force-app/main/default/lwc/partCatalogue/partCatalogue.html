@@ -1,0 +1,37 @@
+<template>
+    <lightning-card title="Parts Catalogue" icon-name="standard:product">
+        <div class="slds-p-horizontal_medium">
+            <lightning-input
+                type="search"
+                label="Search parts"
+                variant="label-hidden"
+                placeholder="Search by name or SKU"
+                onchange={handleSearch}
+            ></lightning-input>
+        </div>
+        <div class="slds-is-relative slds-p-around_medium">
+            <template lwc:if={loading}>
+                <lightning-spinner alternative-text="Loading parts" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={hasError}>
+                <p class="slds-text-color_error">{errorMessage}</p>
+            </template>
+            <template lwc:elseif={isEmpty}>
+                <p>No parts found.</p>
+            </template>
+            <template lwc:elseif={hasRows}>
+                <lightning-datatable
+                    key-field="Id"
+                    data={rows}
+                    columns={columns}
+                    hide-checkbox-column
+                ></lightning-datatable>
+            </template>
+        </div>
+        <div slot="footer" class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+            <lightning-button label="Previous" onclick={handlePrevious} disabled={isFirstPage}></lightning-button>
+            <span>{pageLabel}</span>
+            <lightning-button label="Next" onclick={handleNext} disabled={isLastPage}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

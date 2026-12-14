@@ -1,0 +1,13 @@
+<template>
+    <lightning-card title="Choose Branch" icon-name="standard:location">
+        <div class="slds-var-p-horizontal_medium">
+            <lightning-combobox
+                name="branch"
+                label="Branch"
+                placeholder="Select a branch"
+                options={branchOptions}
+                onchange={handleChange}>
+            </lightning-combobox>
+        </div>
+    </lightning-card>
+</template>

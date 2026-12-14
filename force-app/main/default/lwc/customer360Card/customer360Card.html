@@ -1,0 +1,23 @@
+<template>
+    <lightning-card title="Customer 360" icon-name="standard:contact">
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={hasError}>
+                <p class="slds-text-color_error">Could not load customer details.</p>
+            </template>
+            <template lwc:else>
+                <p><strong>{name}</strong></p>
+                <p>{email}</p>
+                <p>{phone}</p>
+                <hr />
+                <p>Vehicles: <strong>{vehicleCount}</strong></p>
+                <p>Open jobs: <strong>{openJobs}</strong></p>
+                <p>Last service:
+                    <template lwc:if={lastServiceDate}>
+                        <lightning-formatted-date-time value={lastServiceDate} year="numeric" month="short" day="2-digit"></lightning-formatted-date-time>
+                    </template>
+                    <template lwc:else>No service yet</template>
+                </p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

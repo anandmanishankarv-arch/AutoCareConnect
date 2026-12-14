@@ -1,0 +1,40 @@
+<template>
+    <lightning-card title="Branch Job Board" icon-name="standard:work_order">
+        <div class="slds-var-p-horizontal_medium">
+            <lightning-combobox
+                name="branch"
+                label="Branch"
+                placeholder="Select a branch"
+                options={branchOptions}
+                onchange={handleBranchChange}>
+            </lightning-combobox>
+
+            <div class="slds-var-m-top_medium">
+                <template lwc:if={needsBranch}>
+                    <p>Select a branch to see its service jobs.</p>
+                </template>
+                <template lwc:elseif={isLoading}>
+                    <lightning-spinner alternative-text="Loading jobs" size="small"></lightning-spinner>
+                </template>
+                <template lwc:elseif={error}>
+                    <p class="slds-text-color_error">Could not load jobs for this branch.</p>
+                </template>
+                <template lwc:elseif={isEmpty}>
+                    <p>No jobs for this branch.</p>
+                </template>
+                <template lwc:elseif={hasRows}>
+                    <c-picklist-datatable
+                        key-field="Id"
+                        data={rows}
+                        columns={columns}
+                        draft-values={draftValues}
+                        hide-checkbox-column
+                        onpicklistchanged={handlePicklistChanged}
+                        onsave={handleSave}
+                        oncancel={handleCancel}>
+                    </c-picklist-datatable>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+</template>

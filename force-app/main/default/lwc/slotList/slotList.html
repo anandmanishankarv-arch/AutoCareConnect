@@ -1,0 +1,26 @@
+<template>
+    <template lwc:if={isLoading}>
+        <lightning-spinner alternative-text="Loading slots" size="small"></lightning-spinner>
+    </template>
+    <template lwc:elseif={error}>
+        <p class="slds-text-color_error">{errorMessage}</p>
+    </template>
+    <template lwc:elseif={hasFreeSlots}>
+        <div class="slds-grid slds-wrap slds-grid_vertical-align-center">
+            <template for:each={displaySlots} for:item="slot">
+                <lightning-button
+                    key={slot.hour}
+                    class="slds-var-m-right_x-small slds-var-m-bottom_x-small"
+                    label={slot.label}
+                    variant={slot.variant}
+                    disabled={slot.disabled}
+                    data-hour={slot.hour}
+                    onclick={handleSelect}>
+                </lightning-button>
+            </template>
+        </div>
+    </template>
+    <template lwc:else>
+        <p>No slots available for this branch and date.</p>
+    </template>
+</template>

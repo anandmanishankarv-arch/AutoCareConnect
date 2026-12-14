@@ -1,0 +1,25 @@
+<template>
+    <lightning-card title="Job Progress" icon-name="standard:work_order">
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={hasError}>
+                <p class="slds-text-color_error">Could not load the job status.</p>
+            </template>
+            <template lwc:elseif={isCancelled}>
+                <p class="job-cancelled">This job was cancelled.</p>
+            </template>
+            <template lwc:elseif={isTracked}>
+                <ol class="job-tracker">
+                    <template for:each={stages} for:item="stage">
+                        <li key={stage.name} class={stage.cssClass}>{stage.name}</li>
+                    </template>
+                </ol>
+            </template>
+            <template lwc:elseif={status}>
+                <p>Current status: {status}</p>
+            </template>
+            <template lwc:else>
+                <p>No status yet.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

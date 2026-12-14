@@ -1,0 +1,26 @@
+<template>
+    <lightning-quick-action-panel header="Add Part to Job">
+        <lightning-record-edit-form
+            object-api-name="Job_Line_Item__c"
+            onsubmit={handleSubmit}
+            onsuccess={handleSuccess}
+            onerror={handleError}
+        >
+            <lightning-messages></lightning-messages>
+            <template lwc:if={errorMessage}>
+                <p class="slds-text-color_error slds-m-bottom_small">{errorMessage}</p>
+            </template>
+            <lightning-input-field field-name="Part__c" onchange={handlePartChange}></lightning-input-field> 
+            <lightning-input-field field-name="Quantity__c"></lightning-input-field>
+            <div class="slds-m-top_medium slds-text-align_right">
+                <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                <lightning-button
+                    class="slds-m-left_x-small"
+                    variant="brand"
+                    type="submit"
+                    label="Add"
+                ></lightning-button>
+            </div>
+        </lightning-record-edit-form>
+    </lightning-quick-action-panel>
+</template>

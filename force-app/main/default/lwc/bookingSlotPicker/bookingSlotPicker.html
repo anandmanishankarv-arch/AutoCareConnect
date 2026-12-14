@@ -1,0 +1,49 @@
+<template>
+    <lightning-card title="Available Booking Slots" icon-name="standard:event">
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={branchError}>
+                <p class="slds-text-color_error">Could not load branches.</p>
+            </template>
+            <div class="slds-grid slds-gutters slds-wrap">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox
+                        name="branch"
+                        label="Branch"
+                        placeholder="Select a branch"
+                        options={branchOptions}
+                        onchange={handleBranchChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-input
+                        type="date"
+                        name="slotDate"
+                        label="Date"
+                        min={today}
+                        onchange={handleDateChange}>
+                    </lightning-input>
+                </div>
+            </div>
+
+            <div class="slds-var-m-top_medium">
+                <template lwc:if={isPastDate}>
+                    <p class="slds-text-color_error">Select today or a future date.</p>
+                </template>
+                <template lwc:elseif={needsInput}>
+                    <p>Select a branch and a date to see available slots.</p>
+                </template>
+                <template lwc:else>
+                    <c-slot-list
+                        branch-id={branchId}
+                        slot-date={slotDate}
+                        onslotselect={handleSlotSelect}>
+                    </c-slot-list>
+                </template>
+            </div>
+
+            <template lwc:if={hasSelection}>
+                <p class="slds-var-m-top_small slds-text-heading_small">{selectedText}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

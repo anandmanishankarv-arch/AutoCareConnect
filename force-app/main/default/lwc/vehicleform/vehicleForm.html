@@ -1,0 +1,55 @@
+<template>
+    <lightning-card title="New Vehicle" icon-name="standard:product_item">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={boundaryError}>
+                <p class="slds-text-color_error">Something went wrong: {boundaryError}</p>
+            </template>
+            <template lwc:elseif={hasLoadError}>
+                <p class="slds-text-color_error">Could not load the Make and Model lists.</p>
+            </template>
+            <template lwc:else>
+                <lightning-record-edit-form
+                    object-api-name="Vehicle__c"
+                    onsubmit={handleSubmit}
+                    onsuccess={handleSuccess}
+                    onerror={handleError}
+                >
+                    <lightning-messages></lightning-messages>
+                    <template lwc:if={errorMessage}>
+                        <p class="slds-text-color_error slds-m-bottom_small">{errorMessage}</p>
+                    </template>
+                    <lightning-input-field field-name="Registration_No__c" required></lightning-input-field>
+                    <lightning-combobox
+                        name="make"
+                        label="Make"
+                        value={make}
+                        options={makeOptions}
+                        onchange={handleMakeChange}
+                        required
+                    ></lightning-combobox>
+                    <lightning-combobox
+                        name="model"
+                        label="Model"
+                        value={model}
+                        options={modelOptions}
+                        disabled={modelDisabled}
+                        onchange={handleModelChange}
+                        required
+                    ></lightning-combobox>
+                    <lightning-input-field field-name="year__c"></lightning-input-field>
+                    <lightning-input-field field-name="Fuel_Type__c"></lightning-input-field>
+                    <lightning-input-field field-name="customer__c"></lightning-input-field>
+                    <div class="slds-m-top_medium slds-text-align_right">
+                        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+                        <lightning-button
+                            class="slds-m-left_x-small"
+                            variant="brand"
+                            type="submit"
+                            label="Save"
+                        ></lightning-button>
+                    </div>
+                </lightning-record-edit-form>
+            </template>
+        </div>
+    </lightning-card>
+</template>

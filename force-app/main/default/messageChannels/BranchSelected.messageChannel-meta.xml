@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningMessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>BranchSelected</masterLabel>
+    <isExposed>true</isExposed>
+    <description>Published when a branch is chosen so other components can react.</description>
+    <lightningMessageFields>
+        <fieldName>branchId</fieldName>
+        <description>The Id of the selected Branch__c record</description>
+    </lightningMessageFields>
+</LightningMessageChannel>

@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title="Service History" icon-name="standard:work_order">
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error">Could not load service history.</p>
+            </template>
+            <template lwc:elseif={hasRows}>
+                <lightning-datatable
+                    key-field="Id"
+                    data={rows}
+                    columns={columns}
+                    sorted-by={sortedBy}
+                    sorted-direction={sortedDirection}
+                    onsort={handleSort}
+                    hide-checkbox-column>
+                </lightning-datatable>
+            </template>
+            <template lwc:else>
+                <p>No service history for this vehicle yet.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
