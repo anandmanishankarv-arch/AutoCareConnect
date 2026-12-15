@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Service Advisor Console: AC-20 capstone page</description>
+    <flexiPage>Service_Advisor_Console</flexiPage>
+    <label>Service Advisor Console</label>
+    <motif>Custom19: Wrench</motif>
+</CustomTab>
