@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <accessMappings>
+        <accessLevel>Read</accessLevel>
+        <object>Vehicle__c</object>
+        <objectField>customer__c</objectField>
+        <userField>Contact</userField>
+    </accessMappings>
+    <accessMappings>
+        <accessLevel>Read</accessLevel>
+        <object>Booking__c</object>
+        <objectField>Customer__c</objectField>
+        <userField>Contact</userField>
+    </accessMappings>
+    <accessMappings>
+        <accessLevel>Read</accessLevel>
+        <object>Service_Job__c</object>
+        <objectField>Customer__c</objectField>
+        <userField>Contact</userField>
+    </accessMappings>
+    <name>Customer Vehicles</name>
+    <profiles>Customer Community Login User</profiles>
+</SharingSet>
