@@ -1,10 +1,11 @@
 // Controller for the public "Book a service" page (Visualforce, served by a Salesforce Site).
 //
-// Why "without sharing"?  The site's guest user is deliberately given NO access to data.
-// This class is the only door in, so it does its own checks: it validates every input,
-// never reads existing customer data back to the visitor, and stops at a daily cap.
+// The page runs as an anonymous guest user, who is deliberately given almost no access:
+// read of branches and bookings (through guest sharing rules) and create of one platform event.
+// This class validates every input, then publishes a Public_Booking__e event.
+// PublicBookingProcessor, run by the system, creates the contact, vehicle and booking.
 // It asks for NO email address, so nothing can ever be emailed to a stranger.
-public without sharing class PublicBookingController {
+public with sharing class PublicBookingController {
 
     public static final String SOURCE = 'Public page';
     @TestVisible private static Integer dailyCap = 40;
@@ -102,40 +103,20 @@ public without sharing class PublicBookingController {
              AND Booking_Date_and_Time__c >= :slot AND Booking_Date_and_Time__c < :slotEnd] > 0) {
             return fail('Sorry, that slot is already booked. Please pick another time.');
         }
-        if ([SELECT COUNT() FROM Vehicle__c WHERE Registration_No__c = :reg] > 0) {
-            return fail('That registration number is already in our system. Please use a different one for this demo.');
+
+        // 5. Hand the request to the system. A platform event is processed with full access, so this page
+        //    (running as the anonymous guest) never creates or reads customer records itself.
+        Public_Booking__e request = new Public_Booking__e(
+            Visitor_Name__c = name, Phone__c = tel, Registration_No__c = reg,
+            Branch_Id__c = String.valueOf(branchId), Slot__c = slot);
+        Database.SaveResult result = EventBus.publish(request);
+        if (!result.isSuccess()) {
+            return fail('Sorry, we could not save your booking. Please try again in a moment.');
         }
-
-        // 5. Create contact, vehicle and booking together, or nothing at all
-        Savepoint sp = Database.setSavepoint();
-        try {
-            Integer cut = name.lastIndexOf(' ');
-            Contact c = new Contact(
-                FirstName = cut > 0 ? name.substring(0, cut) : null,
-                LastName = cut > 0 ? name.substring(cut + 1) : name,
-                Phone = tel,
-                Description = 'Created by the public booking page'
-            );
-            Database.DMLOptions opts = new Database.DMLOptions();
-            opts.duplicateRuleHeader.allowSave = true;
-            Database.insert(c, opts);
-
-            Vehicle__c v = new Vehicle__c(Registration_No__c = reg, customer__c = c.Id);
-            insert v;
-
-            Booking__c b = new Booking__c(
-                Vehicle__c = v.Id, Branch__c = branchId, Booking_Date_and_Time__c = slot,
-                Status__c = 'Requested', Source__c = SOURCE);
-            insert b;
-
-            String ref = [SELECT Name FROM Booking__c WHERE Id = :b.Id].Name;
-            success = true;
-            message = 'Thank you, ' + name + '. Your booking ' + ref + ' for ' + reg + ' on '
-                + slot.format('EEE d MMM yyyy, HH:mm', 'Asia/Kolkata') + ' (India time) has been received.';
-        } catch (Exception e) {
-            Database.rollback(sp);
-            return fail('Sorry, we could not save your booking. ' + friendly(e));
-        }
+        success = true;
+        message = 'Thank you, ' + name + '. Your booking request for ' + reg + ' on '
+            + slot.format('EEE d MMM yyyy, HH:mm', 'Asia/Kolkata')
+            + ' (India time) has been received. It appears in the app within a minute.';
         return null;
     }
 
@@ -163,8 +144,4 @@ public without sharing class PublicBookingController {
         return null;
     }
 
-    private static String friendly(Exception e) {
-        // Show validation messages (they are written for people); hide anything technical
-        return e instanceof DmlException ? e.getDmlMessage(0) : 'Please check your details and try again.';
-    }
 }

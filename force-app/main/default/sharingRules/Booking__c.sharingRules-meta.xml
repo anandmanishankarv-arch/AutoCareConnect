@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingGuestRules>
+        <fullName>Guest_Read_Bookings</fullName>
+        <accessLevel>Read</accessLevel>
+        <description>Lets the public booking page (guest user) read this object. Needed for the branch list and slot checks.</description>
+        <label>Guest Read Bookings</label>
+        <sharedTo>
+            <guestUser>Book_AutoCare</guestUser>
+        </sharedTo>
+        <criteriaItems>
+            <field>Name</field>
+            <operation>notEqual</operation>
+            <value>no-such-value</value>
+        </criteriaItems>
+        <includeHVUOwnedRecords>false</includeHVUOwnedRecords>
+    </sharingGuestRules>
+</SharingRules>

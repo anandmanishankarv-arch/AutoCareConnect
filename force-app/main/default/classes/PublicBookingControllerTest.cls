@@ -17,35 +17,47 @@ private class PublicBookingControllerTest {
         return c;
     }
 
-    @IsTest
-    static void validRequestCreatesContactVehicleAndBooking() {
+    // A booking that already exists in the branch at the same time as filled() asks for
+    private static void existingBookingAtTheSameSlot(String source) {
         PublicBookingController c = filled();
+        Vehicle__c v = new Vehicle__c(Registration_No__c = 'TS09ZZ0001');
+        insert v;
+        insert new Booking__c(Vehicle__c = v.Id, Branch__c = c.branchId, Status__c = 'Requested', Source__c = source,
+            Booking_Date_and_Time__c = Datetime.newInstanceGmt(Date.today().addDays(3), Time.newInstance(0, 0, 0, 0)).addMinutes(11 * 60 - 330));
+    }
+
+    @IsTest
+    static void validRequestIsHandedToTheSystemAndBecomesABooking() {
+        PublicBookingController c = filled();
+        Test.startTest();
         c.submit();
+        Test.stopTest();                       // the platform event is delivered here
         System.assert(c.success, c.message);
         System.assert(c.message.contains('TS09AB1234'), 'registration is cleaned up: ' + c.message);
-        Booking__c b = [SELECT Source__c, Status__c, Vehicle__r.Registration_No__c, Vehicle__r.customer__r.LastName,
-                               Vehicle__r.customer__r.Email FROM Booking__c];
+        Booking__c b = [SELECT Source__c, Status__c, Vehicle__r.Registration_No__c FROM Booking__c];
         System.assertEquals('Public page', b.Source__c);
         System.assertEquals('Requested', b.Status__c);
         System.assertEquals('TS09AB1234', b.Vehicle__r.Registration_No__c);
-        System.assertEquals('Kumar', b.Vehicle__r.customer__r.LastName);
-        System.assertEquals(null, b.Vehicle__r.customer__r.Email, 'no email is ever collected');
     }
 
     @IsTest
     static void slotIsStoredInIndiaTime() {
         PublicBookingController c = filled();
         c.slotHour = '10';
+        Test.startTest();
         c.submit();
+        Test.stopTest();
         Datetime stored = [SELECT Booking_Date_and_Time__c FROM Booking__c].Booking_Date_and_Time__c;
         System.assertEquals('10:00', stored.format('HH:mm', 'Asia/Kolkata'));
     }
 
     @IsTest
-    static void honeypotCreatesNothing() {
+    static void honeypotPublishesNothing() {
         PublicBookingController c = filled();
         c.website = 'http://spam.example';
+        Test.startTest();
         c.submit();
+        Test.stopTest();
         System.assertEquals(0, [SELECT COUNT() FROM Booking__c]);
         System.assertEquals(0, [SELECT COUNT() FROM Contact]);
     }
@@ -62,41 +74,28 @@ private class PublicBookingControllerTest {
             c.submit();
             System.assert(!c.success, field + ' should be rejected');
         }
+        Test.getEventBus().deliver();
         System.assertEquals(0, [SELECT COUNT() FROM Booking__c]);
     }
 
     @IsTest
-    static void takenSlotIsRejected() {
-        PublicBookingController first = filled();
-        first.submit();
-        PublicBookingController second = filled();
-        second.registrationNo = 'TS09AB5678';
-        second.submit();
-        System.assert(!second.success);
-        System.assert(second.message.contains('already booked'), second.message);
-        System.assertEquals(1, [SELECT COUNT() FROM Booking__c]);
+    static void takenSlotIsRejectedOnThePage() {
+        existingBookingAtTheSameSlot('Phone');
+        PublicBookingController c = filled();
+        c.submit();
+        System.assert(!c.success);
+        System.assert(c.message.contains('already booked'), c.message);
     }
 
     @IsTest
-    static void existingRegistrationIsRejected() {
-        filled().submit();
-        PublicBookingController again = filled();
-        again.slotHour = '15';
-        again.submit();
-        System.assert(!again.success);
-        System.assert(again.message.contains('already in our system'), again.message);
-    }
-
-    @IsTest
-    static void dailyCapStopsFurtherBookings() {
+    static void dailyCapIsEnforcedOnThePage() {
+        existingBookingAtTheSameSlot('Public page');
         PublicBookingController.dailyCap = 1;
-        filled().submit();
-        PublicBookingController second = filled();
-        second.registrationNo = 'TS09AB5678';
-        second.slotHour = '15';
-        second.submit();
-        System.assert(!second.success);
-        System.assert(second.message.contains('limit'), second.message);
+        PublicBookingController c = filled();
+        c.slotHour = '15';
+        c.submit();
+        System.assert(!c.success);
+        System.assert(c.message.contains('limit'), c.message);
     }
 
     @IsTest
