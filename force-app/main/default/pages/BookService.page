@@ -1,0 +1,60 @@
+<apex:page controller="PublicBookingController" showHeader="false" sidebar="false" standardStylesheets="false"
+           docType="html-5.0" applyBodyTag="false" applyHtmlTag="false" cache="false">
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Book a service | AutoCare Connect</title>
+  <style>
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; background:#f3f6fb; color:#1b2a41; }
+    .wrap { max-width: 520px; margin: 32px auto; padding: 0 16px; }
+    .card { background:#fff; border-radius:12px; padding:28px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+    h1 { margin:0 0 4px; font-size:24px; color:#0b5cab; }
+    p.sub { margin:0 0 20px; color:#5b6b82; font-size:14px; }
+    label { display:block; margin:14px 0 4px; font-weight:bold; font-size:13px; }
+    input[type=text], select { width:100%; box-sizing:border-box; padding:10px; border:1px solid #c5d0df; border-radius:8px; font-size:15px; }
+    .row { display:flex; gap:12px; } .row > div { flex:1; }
+    .btn { margin-top:22px; width:100%; padding:12px; background:#0b5cab; color:#fff; border:0; border-radius:8px; font-size:16px; cursor:pointer; }
+    .msg { margin:0 0 16px; padding:12px; border-radius:8px; font-size:14px; }
+    .ok { background:#e6f6ec; color:#1b6b3a; } .err { background:#fdecea; color:#a12622; }
+    .hp { position:absolute; left:-5000px; height:0; overflow:hidden; }
+    .note { margin-top:16px; font-size:12px; color:#7a8aa0; }
+  </style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <h1>Book a service</h1>
+  <p class="sub">AutoCare Connect demo. Pick a branch and a time. We do not ask for your email.</p>
+
+  <apex:form id="f">
+    <apex:outputPanel layout="block" rendered="{!message != null}">
+      <div class="msg {!IF(success, 'ok', 'err')}"><apex:outputText value="{!message}"/></div>
+    </apex:outputPanel>
+
+    <apex:outputPanel layout="none" rendered="{!NOT(success)}">
+      <label>Your name</label>
+      <apex:inputText value="{!fullName}" maxlength="80"/>
+      <label>Phone number</label>
+      <apex:inputText value="{!phone}" maxlength="15"/>
+      <label>Vehicle registration number</label>
+      <apex:inputText value="{!registrationNo}" maxlength="14" html-placeholder="TS09AB1234"/>
+      <label>Branch</label>
+      <apex:selectList value="{!branchId}" size="1"><apex:selectOptions value="{!branchOptions}"/></apex:selectList>
+      <div class="row">
+        <div><label>Date</label>
+          <apex:selectList value="{!slotDate}" size="1"><apex:selectOptions value="{!dateOptions}"/></apex:selectList></div>
+        <div><label>Time (India)</label>
+          <apex:selectList value="{!slotHour}" size="1"><apex:selectOptions value="{!hourOptions}"/></apex:selectList></div>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label>Leave this empty</label>
+        <apex:inputText value="{!website}" tabindex="-1" html-autocomplete="off"/>
+      </div>
+      <apex:commandButton value="Request booking" action="{!submit}" styleClass="btn" rerender="f"/>
+    </apex:outputPanel>
+    <p class="note">Your booking appears in the AutoCare Connect app for our team. This is a demo site: please do not enter real personal details.</p>
+  </apex:form>
+</div></div>
+</body>
+</html>
+</apex:page>
