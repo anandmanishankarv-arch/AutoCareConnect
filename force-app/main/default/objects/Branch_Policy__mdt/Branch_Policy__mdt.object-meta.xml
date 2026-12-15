@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Per-branch discount and approval limits. Edit the records, not the code.</description>
+    <label>Branch Policy</label>
+    <pluralLabel>Branch Policies</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>
