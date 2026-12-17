@@ -39,6 +39,11 @@
     <description>Everything a demo tester needs to use the AutoCare Connect app: screens, Apex behind them, flows, PDF page and vehicle creation</description>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Vehicle__c.Agent_Lookup_Allowed__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Booking__c.Source__c</field>
         <readable>true</readable>
     </fieldPermissions>

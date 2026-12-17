@@ -83,7 +83,7 @@ public without sharing class PublicBookingProcessor {
         List<Integer> vehicleFor = new List<Integer>();
         for (Integer i = 0; i < accepted.size(); i++) {
             if (contactRes[i].isSuccess()) {
-                vehicles.add(new Vehicle__c(Registration_No__c = accepted[i].Registration_No__c, customer__c = contacts[i].Id));
+                vehicles.add(new Vehicle__c(Registration_No__c = accepted[i].Registration_No__c, customer__c = contacts[i].Id, Agent_Lookup_Allowed__c = true));
                 vehicleFor.add(i);
             } else {
                 errors.add(ErrorLogger.build(LOG_NAME, null, 'Contact failed: ' + contactRes[i].getErrors()[0].getMessage()));

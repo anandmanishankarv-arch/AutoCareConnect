@@ -30,6 +30,7 @@ private class PublicBookingProcessorTest {
         System.assertEquals('Kumar', b.Vehicle__r.customer__r.LastName);
         System.assertEquals(null, b.Vehicle__r.customer__r.Email, 'no email is ever stored');
         System.assertEquals('Kumar', b.Customer__r.LastName, 'the customer flow still runs');
+        System.assert([SELECT Agent_Lookup_Allowed__c FROM Vehicle__c LIMIT 1].Agent_Lookup_Allowed__c, 'public-page vehicles may be looked up by the agent');
     }
 
     @IsTest
